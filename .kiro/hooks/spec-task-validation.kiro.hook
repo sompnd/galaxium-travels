@@ -1,0 +1,13 @@
+{
+  "enabled": true,
+  "name": "Spec Task Validation",
+  "description": "After each spec task completes, validates the implementation output against the acceptance criteria defined in the spec. Catches regressions and missed requirements before moving to the next task.",
+  "version": "1",
+  "when": {
+    "type": "postTaskExecution"
+  },
+  "then": {
+    "type": "askAgent",
+    "prompt": "A spec task just completed. Your job is to validate that the implementation meets the acceptance criteria before the developer moves to the next task.\n\nFollow these steps:\n\n1. Read the spec files in .kiro/specs/ for the active spec:\n   - requirements.md (for Feature Specs) or bugfix.md (for Bugfix Specs) to find the acceptance criteria\n   - design.md to understand the intended architecture\n   - tasks.md to identify which task just completed and what it was supposed to accomplish\n\n2. Review the code changes made by the completed task. Look at the files that were created or modified.\n\n3. Validate against acceptance criteria:\n   - For each GIVEN/WHEN/THEN acceptance criterion related to this task, assess whether the implementation satisfies it\n   - Check that the implementation follows the architecture described in design.md\n   - Verify it follows the project's steering files (architecture, security, testing, coding-standards, observability)\n\n4. Run any existing tests related to the completed task to verify they pass.\n\n5. Report your findings in this format:\n\n   TASK: [task number and title]\n   STATUS: PASS | PARTIAL | FAIL\n\n   CRITERIA MET:\n   - [criterion]: [brief evidence]\n\n   CRITERIA NOT MET (if any):\n   - [criterion]: [what is missing or incorrect]\n   - SUGGESTED FIX: [specific action]\n\n   POTENTIAL REGRESSIONS (if any):\n   - [describe any existing functionality that may have been affected]\n\nIf all criteria are met and tests pass, report STATUS: PASS and move on.\n\nDo NOT modify any files. This is a validation step only."
+  }
+}
