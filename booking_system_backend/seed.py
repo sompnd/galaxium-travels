@@ -109,7 +109,35 @@ def seed():
     db.add_all(bookings)
     db.commit()
     db.close()
+    seed_passenger_bookings()
     print("Database seeded with elaborate demo data!")
 
+
+def seed_passenger_bookings():
+    """Ensure flight 1 has >= 3 bookings covering all seat classes (idempotent)."""
+    db = SessionLocal()
+    try:
+        flight = db.query(Flight).filter(Flight.flight_id == 1).first()
+        users = db.query(User).limit(3).all()
+        if not flight or len(users) < 3:
+            return
+        existing = db.query(Booking).filter(Booking.flight_id == 1).count()
+        if existing >= 3:
+            return
+        classes = [("economy", 1.0), ("business", 2.5), ("galaxium", 5.0)]
+        for (seat_class, multiplier), user in zip(classes, users):
+            db.add(Booking(
+                user_id=user.user_id,
+                flight_id=1,
+                status="booked",
+                booking_time=datetime.utcnow().isoformat() + "Z",
+                seat_class=seat_class,
+                price_paid=int(flight.base_price * multiplier),
+            ))
+        db.commit()
+    finally:
+        db.close()
+
+
 if __name__ == "__main__":
-    seed() 
+    seed()

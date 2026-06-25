@@ -68,6 +68,18 @@ class BookingOut(BaseModel):
         from_attributes = True
 
 
+class PassengerOut(BaseModel):
+    booking_id: int
+    passenger_name: str
+    seat_class: str
+    status: str
+    price_paid: int
+    booking_time: str
+
+    class Config:
+        from_attributes = True
+
+
 class UserRegistration(BaseModel):
     name: str
     email: str
