@@ -10,7 +10,7 @@ import httpx
 from db import SessionLocal, init_db, get_db
 from seed import seed
 from services import flight, user, booking
-from schemas import FlightOut, BookingOut, UserOut, ErrorResponse, BookingRequest, UserRegistration
+from schemas import FlightOut, BookingOut, UserOut, ErrorResponse, BookingRequest, UserRegistration, PassengerOut
 
 # Load environment variables from .env file
 load_dotenv()
@@ -57,6 +57,23 @@ def get_bookings(user_id: int) -> list[BookingOut]:
     db = SessionLocal()
     try:
         return booking.get_bookings(db, user_id)
+    finally:
+        db.close()
+
+
+@mcp.tool()
+def get_flight_passengers(flight_id: int) -> list[PassengerOut]:
+    """Return the passenger manifest for a specific flight.
+
+    Returns all bookings for the flight including passenger name, seat class,
+    booking status, price paid, and booking time.
+    Raises an exception if the flight does not exist."""
+    db = SessionLocal()
+    try:
+        result = booking.get_flight_passengers(db, flight_id)
+        if isinstance(result, ErrorResponse):
+            raise Exception(result.details or result.error)
+        return result
     finally:
         db.close()
 
@@ -231,6 +248,25 @@ def get_flights(
         min_seats_available=min_seats_available,
         route_category=route_category
     )
+
+
+@app.get(
+    "/flights/{flight_id}/passengers",
+    response_model=Union[list[PassengerOut], ErrorResponse],
+    tags=["Flights"],
+)
+def get_flight_passengers_endpoint(
+    flight_id: int, db: Session = Depends(get_db)
+):
+    """Return the passenger manifest for a specific flight.
+
+    Returns all bookings for the flight with passenger name, seat class,
+    and booking status. Returns 404 if the flight does not exist.
+    """
+    result = booking.get_flight_passengers(db, flight_id)
+    if isinstance(result, ErrorResponse):
+        raise HTTPException(status_code=404, detail=result.model_dump())
+    return result
 
 
 @app.post("/book", response_model=Union[BookingOut, ErrorResponse], tags=["Bookings"])

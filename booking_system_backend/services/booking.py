@@ -1,7 +1,7 @@
 from sqlalchemy.orm import Session
 from datetime import datetime
 from models import User, Flight, Booking
-from schemas import BookingOut, ErrorResponse, SeatClass
+from schemas import BookingOut, ErrorResponse, SeatClass, PassengerOut
 
 
 # Price multipliers for each seat class
@@ -126,3 +126,33 @@ def get_bookings(db: Session, user_id: int) -> list[BookingOut]:
     """Retrieve all bookings for a specific user."""
     bookings = db.query(Booking).filter(Booking.user_id == user_id).all()
     return [BookingOut.model_validate(b) for b in bookings]
+
+
+def get_flight_passengers(
+    db: Session, flight_id: int
+) -> list[PassengerOut] | ErrorResponse:
+    """Return all passengers booked on a specific flight."""
+    flight = db.query(Flight).filter(Flight.flight_id == flight_id).first()
+    if not flight:
+        return ErrorResponse(
+            error="Flight not found",
+            error_code="FLIGHT_NOT_FOUND",
+            details=f"Flight {flight_id} does not exist.",
+        )
+    rows = (
+        db.query(Booking, User)
+        .join(User, Booking.user_id == User.user_id)
+        .filter(Booking.flight_id == flight_id)
+        .all()
+    )
+    return [
+        PassengerOut(
+            booking_id=b.booking_id,
+            passenger_name=u.name,
+            seat_class=b.seat_class,
+            status=b.status,
+            price_paid=b.price_paid,
+            booking_time=b.booking_time,
+        )
+        for b, u in rows
+    ]

@@ -1,0 +1,26 @@
+{
+  "mcpServers": {
+    "awslabs.aws-iac-mcp-server": {
+      "command": "uvx",
+      "args": [
+        "awslabs.aws-iac-mcp-server@latest"
+      ],
+      "env": {
+        "AWS_PROFILE": "your-named-profile",
+        "FASTMCP_LOG_LEVEL": "ERROR"
+      },
+      "disabled": false,
+      "autoApprove": [
+        "search_cdk_documentation",
+        "search_cdk_samples_and_constructs",
+        "search_cloudformation_documentation",
+        "read_iac_documentation_page",
+        "validate_cloudformation_template",
+        "check_cloudformation_template_compliance",
+        "cdk_best_practices",
+        "troubleshoot_cloudformation_deployment",
+        "get_cdk_online_resources"
+      ]
+    }
+  }
+}

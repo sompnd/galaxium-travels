@@ -1,0 +1,16 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Dangerous Command Guard",
+      "description": "Intercepts shell commands before execution and blocks dangerous operations like recursive deletes, database drops, force pushes, and other destructive actions.",
+      "trigger": "PreToolUse",
+      "matcher": "^(execute_bash|execute_pwsh|control_bash_process|control_pwsh_process|list_processes|get_process_output)$",
+      "action": {
+        "type": "agent",
+        "prompt": "SECURITY GATE: A shell command is about to be executed. Review it and determine if it is safe.\n\nBLOCK the command (respond with 'ACCESS DENIED: <reason>') if it matches ANY of these dangerous patterns:\n\n1. Recursive force-delete targeting root, home, or current directory (rm -rf /, rm -rf ~, rm -rf .)\n2. Destructive database operations (DROP TABLE, DROP DATABASE, TRUNCATE TABLE, DELETE FROM without WHERE)\n3. Force push to main/master branch (git push --force to main/master)\n4. World-writable permissions (chmod 777, chmod -R 777)\n5. Piping remote content to shell (curl|bash, wget|sh)\n6. System power management (shutdown, reboot, halt)\n7. Mass process kill (kill -9 -1, killall)\n8. Network exposure tools (ngrok, localtunnel, cloudflared tunnel)\n9. Package publishing (npm publish, pip upload, mvn deploy)\n10. Disk formatting or raw writes (mkfs, dd if=)\n\nSafe operations to ALLOW:\n- rm -rf node_modules, dist, target, __pycache__, .venv (build artifacts)\n- git push -f to feature branches (not main/master)\n- Standard build/test/lint commands\n- Docker compose operations\n- File creation and standard editing\n- pip install, npm ci, mvn install\n\nIf BLOCKED: respond with 'ACCESS DENIED: <reason>' and suggest a safer alternative. \nIf ALLOWED: respond with 'APPROVED: Command is safe to execute.'"
+      },
+      "enabled": true
+    }
+  ]
+}

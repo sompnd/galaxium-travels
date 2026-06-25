@@ -1,0 +1,16 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Lint and Format",
+      "description": "After Kiro writes or modifies a file, automatically runs the project's configured linter and formatter to enforce consistent code style.",
+      "trigger": "PostToolUse",
+      "matcher": "^(fs_write|fs_append|str_replace|delete_file|code)$",
+      "action": {
+        "type": "agent",
+        "prompt": "A source file was just written or modified. Based on the file extension, check if it follows the project's coding standards:\n\n- Python (.py): PEP 8 compliance, import ordering (stdlib > third-party > local), snake_case functions, PascalCase classes, type hints on signatures, Google-style docstrings.\n- TypeScript/TSX (.ts, .tsx): ESLint rules, camelCase variables, PascalCase components, no var, proper type annotations, functional React components only.\n- Java (.java): Google Java Format, Lombok annotations, @Transactional on services, @Slf4j for logging.\n\nIf you find style issues, briefly list them (max 3-4 items). Do NOT rewrite the file. If the file is not a source code file (.md, .json, .hook, .yml, etc.), respond with: No lint rules apply to this file type."
+      },
+      "enabled": false
+    }
+  ]
+}
